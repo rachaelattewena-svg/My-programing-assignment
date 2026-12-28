@@ -1,0 +1,135 @@
+# DCIT 201 Assignment 2: OOP Principles in PHP
+
+**Name:** Aboagye Frank
+**Student ID:** [STUDENT ID]
+**Repository:** https://github.com/[rachaelattewena]/dcit201-assignment2-php-[22468747]
+
+## How to run
+
+Requires PHP 8.1 or later.
+
+```
+cd q1-encapsulation && php index.php && cd ..
+cd q2-inheritance && php index.php && cd ..
+cd q3-polymorphism && php index.php && cd ..
+cd q4-abstraction && php index.php && cd ..
+```
+
+## Question 1: Encapsulation
+
+### Output
+
+```
+Record: 11012345, Ama Mensah
+DCIT 201 (85): added
+MATH 223 (72.5): added
+STAT 221 (58): added
+UGRC 210 (105): rejected
+DCIT 201 (90): rejected
+dcit201 (60): rejected
+Courses: 3
+Average: 71.83
+DCIT 201 score: 85
+DCIT 201 grade: A
+MATH 223 grade: B
+STAT 221 grade: D+
+ECON 101 grade: N/A
+Empty name: Name cannot be empty.
+Bad ID: Student ID must be exactly 8 digits.
+Outside access: Cannot access private property StudentRecord::$scores
+Change ID: Cannot modify readonly property StudentRecord::$studentId
+```
+
+### Answer
+
+`private` controls **who can access** a property: only code inside the class. `readonly` controls **how often it can be written**: it is set once and can never change.
+
+`$studentId` is `public readonly` because other code needs to read it, but nobody should change it. `$scores` is `private` because it must change as courses are added, but only through `addScore()`, which checks every value first.
+
+## Question 2: Inheritance
+
+### Output
+
+```
+Jasmine Rice 5kg (FD-001) - GHS 120.00, expires 2027-12-31
+Fresh Milk 1L (FD-002) - GHS 25.00, expires 2026-01-15
+Electric Kettle (EL-001) - GHS 180.00, 12-month warranty
+Galaxy A15 (EL-002) - GHS 2000.00, 24-month warranty, 128GB storage
+FD-001: not expired
+FD-002: expired
+After 10% off: Galaxy A15 (EL-002) - GHS 1800.00, 24-month warranty, 128GB storage
+New price: 1800
+SmartPhone instanceof Product: true
+Parent of SmartPhone: ElectronicItem
+Parent of ElectronicItem: Product
+Bad discount: Discount must be from 0 to 100.
+```
+
+### Answer
+
+`$name` is `protected`, so the class and all its subclasses (including `SmartPhone`) can use it. `$sku` is `private`, so only code written in `Product` can use it. Subclasses read it with `getSku()`.
+
+Error from overriding `getSku()` in `FoodItem`:
+
+```
+PHP Fatal error:  Cannot override final method Product::getSku() in q2-inheritance/FoodItem.php on line 12
+```
+
+`getSku()` is declared `final`, so no subclass may redefine it. PHP stops with a fatal error before the program runs its tests.
+
+## Question 3: Polymorphism
+
+### Output
+
+```
+Amount: GHS 200.00 | Method: MTN Mobile Money (0241234567) | Fee: GHS 2.00 | Total: GHS 202.00
+Amount: GHS 200.00 | Method: Card ending 1111 | Fee: GHS 5.00 | Total: GHS 205.00
+Amount: GHS 200.00 | Method: Cash | Fee: GHS 0.00 | Total: GHS 200.00
+Amount: GHS 200.00 | Method: Bank Transfer (GCB Bank) | Fee: GHS 3.50 | Total: GHS 203.50
+Total fees: GHS 10.50
+Rejected: Phone number must be 10 digits starting with 0.
+```
+
+### Answer
+
+`checkout()` only knows that it receives a `PaymentMethod`, so it can call `getName()` and `getFee()`. At run time PHP runs the version belonging to the class of the object passed in, so each object gives its own name and fee.
+
+To support a gift voucher, I would add one class, for example `GiftVoucher implements PaymentMethod`, with its own `getName()` and `getFee()`, then load it and create an object of it. `checkout()`, the interface and the other payment classes would not change.
+
+## Question 4: Abstraction
+
+### Output
+
+```
+Student ID,Name,Score
+11012345,Ama Mensah,85
+11012346,Kofi Boateng,72
+11012347,"Owusu, Yaw",64
+Records: 3. Generated on 2026-12-27
+Saved: output/lab-scores.csv
+
+# Lab Scores
+
+| Student ID | Name | Score |
+| --- | --- | --- |
+| 11012345 | Ama Mensah | 85 |
+| 11012346 | Kofi Boateng | 72 |
+| 11012347 | Owusu, Yaw | 64 |
+
+Records: 3. Generated on 2026-12-27
+Saved: output/lab-scores.md
+
+Error: Cannot instantiate abstract class ReportExporter
+```
+
+### Answer
+
+`export()` is `final` because every report must follow the same steps: header, rows, footer. A subclass cannot change that order. `formatHeader()` and `formatRow()` are `abstract` because the formatting differs, so each subclass must supply its own.
+
+- The **interface** `Exportable` states what an exporter can do. `saveReport()` depends only on this.
+- The **abstract class** `ReportExporter` holds the shared data and steps and leaves the formatting to subclasses. It cannot be instantiated.
+- The **trait** `Timestampable` is reusable code (`stamp()`) that any class can use without inheriting from a particular parent.
+
+## Use of AI
+
+I used Claude, an AI tool by Anthropic, to explain OOP concepts including constructor property promotion, readonly and private. I also used it to draft the readme template .As for the code I wrote it myself
